@@ -78,7 +78,7 @@
           email: profile.email || ""
         };
         localStorage.setItem(SESSION_KEY, JSON.stringify(savedProfile));
-        showLoggedIn(savedProfile);
+        window.location.href = "success.html";
       } catch (error) {
         console.error(error);
         loginStatus.textContent = "Respons login tidak dapat dibaca. Silakan coba lagi.";
