@@ -1,33 +1,113 @@
 <!doctype html>
-<html lang="id"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#090d18"><title>Login Google</title>
-<style>
-:root{color-scheme:dark;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif}*{box-sizing:border-box}
-body{margin:0;min-height:100vh;display:grid;place-items:center;padding:24px;background:radial-gradient(ellipse at 50% 0%,#1b2b52,#0d1425 42%,#080b13);color:#f8fafc}
-.card{width:min(100%,420px);padding:36px 28px;border:1px solid #27334b;border-radius:24px;background:rgba(15,23,42,.9);box-shadow:0 24px 80px #0008;text-align:center}
-.logo{width:64px;height:64px;margin:0 auto 22px;border-radius:20px;display:grid;place-items:center;background:#1e293b;color:#93c5fd;font-size:30px}
-h1{font-size:27px;margin:0 0 10px}p{color:#a8b4c8;line-height:1.6;margin:0 0 26px}
-button{width:100%;border:0;border-radius:12px;padding:14px 18px;font-size:15px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:12px}
-button:disabled{opacity:.55;cursor:wait}.google{background:#fff;color:#202124}.google svg{width:20px;height:20px}.secondary{background:#26344d;color:#e5edff;margin-top:12px}
-.status{min-height:22px;margin-top:16px;font-size:13px;color:#fca5a5}.hidden{display:none!important}.avatar{width:76px;height:76px;border-radius:50%;object-fit:cover;margin:0 auto 16px;background:#26344d}
-.success-mark{font-size:42px;color:#4ade80;margin-bottom:10px}.email{overflow-wrap:anywhere;color:#cbd5e1;margin:8px 0 22px}.hint{font-size:12px;color:#77869f;margin-top:20px}
-</style></head><body><main class="card">
-<section id="loginView"><div class="logo" aria-hidden="true">✦</div><h1>Selamat Datang</h1><p>Masuk menggunakan akun Google untuk melanjutkan.</p>
-<button id="googleBtn" class="google" type="button"><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.5 5.4 2.6 13.3l7.9 6.1C12.4 13.5 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.1 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.4c-.5 2.9-2.1 5.4-4.5 7.1l7.3 5.7c4.3-4 6.9-9.9 6.9-17.3z"/><path fill="#FBBC05" d="M10.5 28.7A14.5 14.5 0 0 1 9.7 24c0-1.6.3-3.2.8-4.7l-7.9-6.1A23.9 23.9 0 0 0 0 24c0 3.9.9 7.6 2.6 10.8l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.3 0 11.6-2.1 15.4-6.2l-7.3-5.7c-2 1.4-4.6 2.3-8.1 2.3-6.3 0-11.6-4-13.5-9.5l-7.9 6.1C6.5 42.6 14.6 48 24 48z"/></svg>Lanjutkan dengan Google</button>
-<div id="loginStatus" class="status" role="status" aria-live="polite"></div><div class="hint">Login aman melalui Google Firebase Authentication.</div></section>
-<section id="successView" class="hidden"><div class="success-mark" aria-hidden="true">✓</div><h1>Berhasil Login!</h1><p>Anda berhasil masuk menggunakan akun Google.</p><img id="userPhoto" class="avatar hidden" alt="Foto profil pengguna"><h2 id="userName" style="font-size:19px;margin:0"></h2><div id="userEmail" class="email"></div><button id="logoutBtn" class="secondary" type="button">Keluar</button></section>
-</main>
-<script type="module">
-import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
-import { getAuth,GoogleAuthProvider,signInWithPopup,onAuthStateChanged,signOut } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
-// GANTI dengan konfigurasi aplikasi Web Firebase milik Anda.
-const firebaseConfig={apiKey:"GANTI_API_KEY",authDomain:"GANTI_PROJECT_ID.firebaseapp.com",projectId:"GANTI_PROJECT_ID",appId:"GANTI_APP_ID"};
-const loginView=document.getElementById("loginView"),successView=document.getElementById("successView"),googleBtn=document.getElementById("googleBtn"),logoutBtn=document.getElementById("logoutBtn"),loginStatus=document.getElementById("loginStatus");
-const configReady=Object.values(firebaseConfig).every(v=>v&&!v.startsWith("GANTI_"));
-if(!configReady){googleBtn.disabled=true;loginStatus.textContent="Konfigurasi Firebase belum diisi. Lihat README.md."}
-else{
- const app=initializeApp(firebaseConfig),auth=getAuth(app),provider=new GoogleAuthProvider();provider.setCustomParameters({prompt:"select_account"});
- onAuthStateChanged(auth,user=>{if(user){loginView.classList.add("hidden");successView.classList.remove("hidden");document.getElementById("userName").textContent=user.displayName||"Pengguna Google";document.getElementById("userEmail").textContent=user.email||"";const photo=document.getElementById("userPhoto");if(user.photoURL){photo.src=user.photoURL;photo.classList.remove("hidden")}else photo.classList.add("hidden")}else{successView.classList.add("hidden");loginView.classList.remove("hidden")}});
- googleBtn.addEventListener("click",async()=>{googleBtn.disabled=true;loginStatus.textContent="Menghubungkan ke Google...";try{await signInWithPopup(auth,provider);loginStatus.textContent=""}catch(error){console.error(error);loginStatus.textContent=error.code==="auth/popup-closed-by-user"?"Jendela login ditutup sebelum selesai.":error.code==="auth/unauthorized-domain"?"Domain website belum diizinkan di Firebase Authentication.":"Login gagal. Periksa pengaturan Firebase lalu coba lagi."}finally{googleBtn.disabled=false}});
- logoutBtn.addEventListener("click",async()=>{try{await signOut(auth)}catch(error){console.error(error);alert("Gagal keluar. Silakan coba lagi.")}});
-}
-</script></body></html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#090d18">
+  <title>Login Google</title>
+  <style>
+    :root{color-scheme:dark;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+    *{box-sizing:border-box}
+    body{margin:0;min-height:100vh;display:grid;place-items:center;padding:24px;background:radial-gradient(ellipse at 50% 0%,#1b2b52,#0d1425 42%,#080b13);color:#f8fafc}
+    .card{width:min(100%,420px);padding:38px 28px;border:1px solid #27334b;border-radius:24px;background:rgba(15,23,42,.94);box-shadow:0 24px 80px #0008;text-align:center}
+    .mark{width:62px;height:62px;margin:0 auto 22px;border:1px solid #344563;border-radius:18px;display:grid;place-items:center;color:#93c5fd;font-size:28px;font-weight:800}
+    h1{font-size:27px;margin:0 0 10px}p{color:#a8b4c8;line-height:1.6;margin:0 0 26px}
+    #googleButton{display:flex;justify-content:center;min-height:44px}
+    .status{min-height:22px;margin-top:16px;font-size:13px;color:#fca5a5}
+    .hidden{display:none!important}.success-mark{font-size:48px;color:#4ade80;margin-bottom:10px}
+    .email{overflow-wrap:anywhere;color:#cbd5e1;margin:8px 0 24px}
+    .secondary{width:100%;border:0;border-radius:12px;padding:14px 18px;font-size:15px;font-weight:700;cursor:pointer;background:#26344d;color:#e5edff}
+    .hint{font-size:12px;color:#77869f;margin-top:20px}
+  </style>
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
+</head>
+<body>
+  <main class="card">
+    <section id="loginView">
+      <div class="mark" aria-hidden="true">RC</div>
+      <h1>Selamat Datang</h1>
+      <p>Masuk menggunakan akun Google untuk melanjutkan.</p>
+      <div id="googleButton"></div>
+      <div id="loginStatus" class="status" role="status" aria-live="polite"></div>
+      <div class="hint">Login Google tanpa Firebase.</div>
+    </section>
+
+    <section id="successView" class="hidden">
+      <div class="success-mark" aria-hidden="true">✓</div>
+      <h1>Berhasil Login!</h1>
+      <p>Google mengirimkan respons login untuk akun berikut.</p>
+      <h2 id="userName" style="font-size:19px;margin:0"></h2>
+      <div id="userEmail" class="email"></div>
+      <button id="logoutBtn" class="secondary" type="button">Kembali</button>
+    </section>
+  </main>
+
+  <script>
+    // Ganti dengan OAuth 2.0 Client ID bertipe Web application dari Google Cloud.
+    const GOOGLE_CLIENT_ID = "YOUR_GOOGLE_CLIENT_ID.apps.googleusercontent.com";
+
+    const loginView = document.getElementById("loginView");
+    const successView = document.getElementById("successView");
+    const loginStatus = document.getElementById("loginStatus");
+
+    function decodeCredential(jwt) {
+      const payload = jwt.split(".")[1];
+      const base64 = payload.replace(/-/g, "+").replace(/_/g, "/");
+      const padded = base64 + "=".repeat((4 - base64.length % 4) % 4);
+      return JSON.parse(decodeURIComponent(
+        atob(padded).split("").map(char =>
+          "%" + char.charCodeAt(0).toString(16).padStart(2, "0")
+        ).join("")
+      ));
+    }
+
+    function handleGoogleLogin(response) {
+      try {
+        // Decode hanya untuk menampilkan nama/email. Verifikasi token wajib dilakukan
+        // di backend sebelum identitas dipakai untuk akses data atau fitur terlindungi.
+        const profile = decodeCredential(response.credential);
+        document.getElementById("userName").textContent = profile.name || "Pengguna Google";
+        document.getElementById("userEmail").textContent = profile.email || "";
+        loginView.classList.add("hidden");
+        successView.classList.remove("hidden");
+      } catch (error) {
+        console.error(error);
+        loginStatus.textContent = "Respons login tidak dapat dibaca. Silakan coba lagi.";
+      }
+    }
+
+    function initializeGoogleLogin() {
+      if (GOOGLE_CLIENT_ID.startsWith("YOUR_")) {
+        loginStatus.textContent = "Tambahkan Google OAuth Client ID di index.html terlebih dahulu.";
+        return;
+      }
+      if (!window.google || !google.accounts || !google.accounts.id) {
+        loginStatus.textContent = "Layanan Google belum termuat. Muat ulang halaman.";
+        return;
+      }
+      google.accounts.id.initialize({
+        client_id: GOOGLE_CLIENT_ID,
+        callback: handleGoogleLogin
+      });
+      google.accounts.id.renderButton(document.getElementById("googleButton"), {
+        theme: "filled_white",
+        size: "large",
+        shape: "rectangular",
+        text: "continue_with",
+        width: 300
+      });
+    }
+
+    window.addEventListener("load", initializeGoogleLogin);
+    document.getElementById("logoutBtn").addEventListener("click", () => {
+      successView.classList.add("hidden");
+      loginView.classList.remove("hidden");
+      document.getElementById("userName").textContent = "";
+      document.getElementById("userEmail").textContent = "";
+      if (window.google && google.accounts && google.accounts.id) {
+        google.accounts.id.disableAutoSelect();
+      }
+    });
+  </script>
+</body>
+</html>
