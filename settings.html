@@ -1,0 +1,17 @@
+<!doctype html><html lang="id"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#090d18"><title>Pengaturan</title><style>
+:root{color-scheme:dark;font-family:Inter,system-ui,Arial,sans-serif}*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:radial-gradient(ellipse at top,#1b2b52,#0d1425 45%,#080b13);color:#f8fafc;padding:24px}
+.wrap{max-width:900px;margin:0 auto}.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:24px}
+.brand{font-weight:800;font-size:20px}.nav{display:flex;gap:8px;flex-wrap:wrap}.nav a,.btn{color:#e5edff;text-decoration:none;background:#26344d;padding:10px 14px;border-radius:10px;border:1px solid #354563;font-size:14px}
+.nav a.active{background:#31518a}.card{background:#0f172a;border:1px solid #27334b;border-radius:20px;padding:28px;box-shadow:0 24px 80px #0006}
+h1{margin:0 0 10px;font-size:28px}p{color:#a8b4c8;line-height:1.6}.muted{color:#91a0b8;font-size:13px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px;margin-top:22px}.tile{display:block;padding:20px;border:1px solid #2b3a55;border-radius:14px;background:#131f35;color:#fff;text-decoration:none}.tile strong{display:block;margin-bottom:8px}
+button{cursor:pointer}.btn{cursor:pointer}.danger{background:#512b38;border-color:#754052}
+</style></head><body><div class="wrap"><header class="top"><div class="brand">Website Akun</div><nav class="nav"><a href="home.html" class="">Beranda</a><a href="profile.html" class="">Profil</a><a href="settings.html" class="active">Pengaturan</a></nav><button class="btn danger" data-logout>Logout</button></header><main class="card"><h1>Pengaturan</h1><p>Pengaturan akun dan sesi website.</p><div class="tile"><strong>Status akun</strong><span class="muted">Login tersimpan di browser untuk menjaga tampilan tetap masuk saat berpindah halaman atau refresh.</span></div><p class="muted">Untuk keluar dari akun pada perangkat ini, tekan tombol Logout di bagian atas.</p><a class="btn" href="profile.html">Lihat Profil</a></main></div><script>
+const KEY="google_login_profile";
+function currentUser(){try{return JSON.parse(localStorage.getItem(KEY)||"null")}catch(e){return null}}
+function requireLogin(){const u=currentUser();if(!u||!u.email){location.replace("index.html");return null}return u}
+function fillUser(){const u=requireLogin();if(!u)return;document.querySelectorAll("[data-name]").forEach(x=>x.textContent=u.name||"Pengguna Google");document.querySelectorAll("[data-email]").forEach(x=>x.textContent=u.email||"")}
+function logout(){localStorage.removeItem(KEY);location.replace("index.html")}
+document.addEventListener("DOMContentLoaded",()=>{fillUser();document.querySelectorAll("[data-logout]").forEach(b=>b.addEventListener("click",logout))});
+</script></body></html>
