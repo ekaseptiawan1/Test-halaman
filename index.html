@@ -36,7 +36,7 @@
       <p>Google mengirimkan respons login untuk akun berikut.</p>
       <h2 id="userName" style="font-size:19px;margin:0"></h2>
       <div id="userEmail" class="email"></div>
-      <button id="logoutBtn" class="secondary" type="button">Kembali</button>
+      <button id="logoutBtn" class="secondary" type="button">Logout</button>
     </section>
   </main>
 
@@ -59,19 +59,44 @@
       ));
     }
 
+    const SESSION_KEY = "google_login_profile";
+
+    function showLoggedIn(profile) {
+      document.getElementById("userName").textContent = profile.name || "Pengguna Google";
+      document.getElementById("userEmail").textContent = profile.email || "";
+      loginView.classList.add("hidden");
+      successView.classList.remove("hidden");
+    }
+
     function handleGoogleLogin(response) {
       try {
-        // Decode hanya untuk menampilkan nama/email. Verifikasi token wajib dilakukan
-        // di backend sebelum identitas dipakai untuk akses data atau fitur terlindungi.
+        // Decode hanya untuk tampilan. Ini bukan verifikasi identitas di server.
         const profile = decodeCredential(response.credential);
-        document.getElementById("userName").textContent = profile.name || "Pengguna Google";
-        document.getElementById("userEmail").textContent = profile.email || "";
-        loginView.classList.add("hidden");
-        successView.classList.remove("hidden");
+        showLoggedIn(profile);
+        // Simpan profil dan masa berlaku agar tampilan login bertahan saat halaman dibuka lagi.
+        localStorage.setItem(SESSION_KEY, JSON.stringify({
+          name: profile.name || "Pengguna Google",
+          email: profile.email || "",
+          exp: Number(profile.exp) || 0
+        }));
       } catch (error) {
         console.error(error);
         loginStatus.textContent = "Respons login tidak dapat dibaca. Silakan coba lagi.";
       }
+    }
+
+    function restoreLoginSession() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(SESSION_KEY) || "null");
+        if (saved && saved.email && saved.exp * 1000 > Date.now()) {
+          showLoggedIn(saved);
+          return true;
+        }
+      } catch (error) {
+        console.warn("Sesi tersimpan tidak dapat dibaca.", error);
+      }
+      localStorage.removeItem(SESSION_KEY);
+      return false;
     }
 
     function initializeGoogleLogin() {
@@ -96,15 +121,23 @@
       });
     }
 
-    window.addEventListener("load", initializeGoogleLogin);
+    window.addEventListener("load", () => {
+      // Pulihkan tampilan login selama token Google belum kedaluwarsa.
+      if (!restoreLoginSession()) initializeGoogleLogin();
+    });
+
     document.getElementById("logoutBtn").addEventListener("click", () => {
+      localStorage.removeItem(SESSION_KEY);
       successView.classList.add("hidden");
       loginView.classList.remove("hidden");
       document.getElementById("userName").textContent = "";
       document.getElementById("userEmail").textContent = "";
+      loginStatus.textContent = "";
       if (window.google && google.accounts && google.accounts.id) {
         google.accounts.id.disableAutoSelect();
       }
+      document.getElementById("googleButton").innerHTML = "";
+      initializeGoogleLogin();
     });
   </script>
 </body>
