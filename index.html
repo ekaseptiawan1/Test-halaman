@@ -91,7 +91,7 @@
         // Jangan hapus sesi hanya karena token ID Google kedaluwarsa.
         // Ini hanya memulihkan tampilan; bukan bukti autentikasi untuk backend.
         if (saved && saved.email) {
-          showLoggedIn(saved);
+          window.location.replace("success.html");
           return true;
         }
       } catch (error) {
