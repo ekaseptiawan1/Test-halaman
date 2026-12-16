@@ -72,13 +72,13 @@
       try {
         // Decode hanya untuk tampilan. Ini bukan verifikasi identitas di server.
         const profile = decodeCredential(response.credential);
-        showLoggedIn(profile);
-        // Simpan profil dan masa berlaku agar tampilan login bertahan saat halaman dibuka lagi.
-        localStorage.setItem(SESSION_KEY, JSON.stringify({
+        // Simpan profil agar tampilan tetap masuk setelah refresh sampai pengguna logout.
+        const savedProfile = {
           name: profile.name || "Pengguna Google",
-          email: profile.email || "",
-          exp: Number(profile.exp) || 0
-        }));
+          email: profile.email || ""
+        };
+        localStorage.setItem(SESSION_KEY, JSON.stringify(savedProfile));
+        showLoggedIn(savedProfile);
       } catch (error) {
         console.error(error);
         loginStatus.textContent = "Respons login tidak dapat dibaca. Silakan coba lagi.";
@@ -88,7 +88,9 @@
     function restoreLoginSession() {
       try {
         const saved = JSON.parse(localStorage.getItem(SESSION_KEY) || "null");
-        if (saved && saved.email && saved.exp * 1000 > Date.now()) {
+        // Jangan hapus sesi hanya karena token ID Google kedaluwarsa.
+        // Ini hanya memulihkan tampilan; bukan bukti autentikasi untuk backend.
+        if (saved && saved.email) {
           showLoggedIn(saved);
           return true;
         }
@@ -123,7 +125,7 @@
     }
 
     window.addEventListener("load", () => {
-      // Pulihkan tampilan login selama token Google belum kedaluwarsa.
+      // Pulihkan tampilan login dari penyimpanan browser setelah refresh.
       if (!restoreLoginSession()) initializeGoogleLogin();
     });
 
